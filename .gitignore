@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行时状态：登录凭证、端口、日志
+.state/
+*.log
+port
+
+# 下载产物
+tool/downloads/*
+!tool/downloads/.gitkeep
+*.mp4
+*.mp3
+*.part
+
+# 登录态 / 缓存数据库
+tool/_profile/*
+!tool/_profile/.gitkeep
+tool/_db/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini

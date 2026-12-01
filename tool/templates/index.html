@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#B01F24">
+<title>视频提取工具</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- ================= 首页 ================= -->
+  <div class="view active" id="view-home">
+    <div class="tips">
+      <span class="dot">👉</span>
+      <span>复制视频链接粘贴到下方，即可提取视频 / 图片 / 文案</span>
+    </div>
+
+    <div class="input-wrap">
+      <textarea id="linkInput" placeholder="请粘贴视频链接，然后点「一键提取」&#10;&#10;支持抖音 / 小红书 / B站 / 淘宝等，也能直接粘贴整段分享文字"></textarea>
+      <button class="clear-input" id="clearInput" title="清空">✕</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnExtract">一键提取</button>
+      <button class="btn btn-ghost" id="btnPaste">粘贴链接</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="video">视频(<span class="cnt" id="cntVideo">0</span>)</button>
+      <button class="tab" data-tab="image">图片(<span class="cnt" id="cntImage">0</span>)</button>
+      <button class="tab" data-tab="text">文案(<span class="cnt" id="cntText">0</span>)</button>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="empty" id="emptyBox">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#C9C9CE" stroke-width="1.4">
+          <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
+          <path d="M10 9.5l5 2.5-5 2.5z" fill="#C9C9CE" stroke="none"/>
+        </svg>
+        <span>暂无视频</span>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <button class="quick" id="qHelp">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.9 2.9 0 015.6 1c0 1.8-2.8 2-2.8 3.6"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg>
+        教程与问题
+      </button>
+      <button class="quick" id="qFolder">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7.5A1.5 1.5 0 014.5 6h4l2 2.5h7A1.5 1.5 0 0119 10v7a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 013 17z"/></svg>
+        打开下载目录
+      </button>
+      <button class="quick" id="qPasteRaw">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4.5h6M8 4.5h8a1 1 0 011 1V19a1 1 0 01-1 1H8a1 1 0 01-1-1V5.5a1 1 0 011-1z"/><path d="M10 11h4M10 14.5h4"/></svg>
+        粘贴整段文案
+      </button>
+      <button class="quick" id="qClearTask">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M10 7V5.5h4V7M8 7l.7 11.5h6.6L16 7"/></svg>
+        清理已完成任务
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 任务页 ================= -->
+  <div class="view" id="view-tasks">
+    <div class="page-title">
+      <span>下载任务</span>
+      <button class="link" id="btnClearAll">清空记录</button>
+    </div>
+    <div id="taskList">
+      <div class="empty" style="background:#fff;border-radius:10px;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C9C9CE" stroke-width="1.5"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4.5 18.5h15"/></svg>
+        <span>还没有下载任务</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 设置页 ================= -->
+  <div class="view" id="view-settings">
+    <div class="page-title"><span>设置</span></div>
+    <div class="setting-row">
+      <span class="lab">下载引擎</span>
+      <span class="val" id="envEngine">检测中…</span>
+    </div>
+    <div class="setting-row">
+      <span class="lab">默认画质</span>
+      <span class="val" style="max-width:none">
+        <select class="q" id="defaultQuality" style="height:30px">
+          <option value="best">最高画质</option>
+          <option value="1080p" selected>1080P</option>
+          <option value="720p">720P</option>
+          <option value="480p">480P</option>
+          <option value="audio">仅音频 MP3</option>
+        </select>
+      </span>
+    </div>
+    <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <span class="lab">保存位置</span>
+      <span class="val" id="envDir" style="max-width:100%">…</span>
+    </div>
+    <div class="setting-row">
+      <span class="lab">拼多多登录</span>
+      <span class="val" id="pddState">检测中…</span>
+    </div>
+    <div class="quick-grid" style="margin-top:4px">
+      <button class="quick" id="sPddLogin">登录拼多多</button>
+      <button class="quick" id="sPddLogout">清除登录</button>
+    </div>
+    <div class="pdd-tip">多多视频/商品页只对登录用户下发地址，登录一次长期有效。</div>
+    <div class="quick-grid" style="margin-top:4px">
+      <button class="quick" id="sFolder">打开下载目录</button>
+      <button class="quick" id="sHelp">使用说明</button>
+    </div>
+  </div>
+
+  <!-- ================= 底部导航 ================= -->
+  <nav class="tabbar">
+    <button class="active" data-view="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>
+      首页
+    </button>
+    <button data-view="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10m0 0l-3.6-3.6M12 14l3.6-3.6"/><path d="M4.5 18.5h15"/></svg>
+      任务
+      <span class="badge-dot" id="taskBadge" style="display:none">0</span>
+    </button>
+    <button data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+      设置
+    </button>
+    <button data-view="help">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+      我的
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
